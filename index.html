@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Flipside Rush — The Last Connection · Public Beta 1.0</title>
+<title>Flipside Rush — The Last Connection · Public Beta 1.1</title>
 <meta name="description" content="Play Flipside Rush — The Last Connection by RDG Interactive. Flip between two rails in a one-button adventure across five chapters.">
 <style>
 *{box-sizing:border-box}
@@ -115,11 +115,10 @@ nav button[aria-pressed=false]{color:#9aafcc}
 #bend[aria-pressed=false]{color:#e4faff;border-color:#acd6ed94}
 #bend[aria-pressed=true] .flat,#bend[aria-pressed=false] .curve{display:none}
 #select .shape{letter-spacing:.075em;font-size:.88em;white-space:nowrap}
-#bend kbd{border:1px solid #a8e9ff61;padding:0 .34em .1em;border-radius:.24em;font:inherit}
 #dash{right:calc(3vw + 13.25em)}
 #actions button{padding-inline:1.05em}
 @media(max-aspect-ratio:1/1),(max-width:760px){
- #bend kbd,nav #bend svg{display:none}
+ nav #bend svg{display:none}
  #bend{min-width:5.8em;padding:.7em .45em}
  #dash{right:calc(3vw + 104px)}
  #actions button{padding-inline:.85em}
@@ -493,6 +492,57 @@ button:disabled{cursor:default}
 }
 body.still #epilogue button{transition:none;transform:none}
 
+/* Let the center cue wrap independently of the meters on either side. */
+#stats{font-size:clamp(12px,min(2.24vh,1.9vw),20px);letter-spacing:.045em}
+#dash{top:var(--top);right:calc(max(2.5vw,env(safe-area-inset-right)) + 16em)}
+#course{font-size:1em}
+#zone{line-height:1.1;overflow-wrap:anywhere}
+#percent{margin-left:.5em}
+#stats:not([hidden]) ~ nav{font-size:clamp(12px,min(2.24vh,1.9vw),20px);gap:.45em}
+#bend{min-width:11.8em;white-space:nowrap}
+#stats:not(.at-station) #readouts{
+ position:absolute;left:var(--side);right:max(3vw,env(safe-area-inset-right));bottom:max(2.6%,env(safe-area-inset-bottom));
+ display:grid;grid-template-columns:1fr 50% 1fr;gap:0;align-items:center;min-height:2.65em
+}
+#readouts #pressure,#readouts #combo,#stats:not(.at-station) #tip{position:static;transform:none;font-size:1em;line-height:1.24}
+#readouts #pressure{width:min(11em,96%);letter-spacing:.025em}
+#readouts #combo{grid-column:3;text-align:right;text-wrap:balance}
+#stats:not(.at-station) #tip{grid-area:1/2;justify-self:center;text-align:center;white-space:normal;text-wrap:balance;letter-spacing:.04em;padding:.54em .8em}
+#stats #tip.guidance{color:var(--aqua);border-color:#65ffe287;background:#031a32f5}
+@media(orientation:landscape) and (max-width:950px){
+ #dash{right:calc(max(2.5vw,env(safe-area-inset-right)) + 13em);gap:.65em}
+ nav #bend svg{display:none}
+ #bend{min-width:9em}
+ #speed,#pts{font-size:1.65em}
+ #tach{width:6.2em}
+ #multi{margin-left:.32em;font-size:1em}
+ #route,#meter{margin-top:.32em}
+ #readouts #pressure{width:min(10.5em,96%)}
+ .junction #dash #course{width:36%;margin-left:5%}
+ #stats:not(.at-station) #tip{padding:.38em .6em}
+}
+@media(orientation:portrait){
+ #stats{font-size:clamp(12px,3.55vw,19px)}
+ #stats:not([hidden]) ~ nav{font-size:clamp(12px,3.55vw,19px)}
+ #bend{min-width:0;padding:.65em .55em}
+ #bend span{white-space:normal;line-height:1.06;width:4.7em;text-align:center}
+ #dash{right:var(--side);display:grid;grid-template-columns:1fr 1fr 8.1em;grid-template-rows:3.1em auto;row-gap:.3em}
+ #stats:not([hidden]) ~ nav button{height:3.4em}
+ #dash #course{grid-area:2/1/3/4;width:100%;margin:0;font-size:1em}
+ #dash #zone{font-size:1em;max-width:none}
+ #route{margin-top:.35em}
+ #dash>.line{justify-self:center}
+ #stats:not(.at-station) #readouts{grid-template-columns:39% 1fr;row-gap:.8em}
+ #readouts #combo{grid-area:2/2}
+ #readouts #pressure{grid-area:2/1;width:min(10.5em,100%);letter-spacing:0}
+ #stats:not(.at-station) #tip{grid-area:1/1/2/3}
+}
+.coursePage #modes button[aria-pressed]{min-width:6.25em;padding:.56em .7em;line-height:1.1}
+#modes small{display:block;margin-top:.26em;font:650 max(10px,.92em)/1.08 "Segoe UI",sans-serif;letter-spacing:.015em;text-transform:none}
+#modes button[aria-pressed=false] small{color:#c2d6ee}
+@media(orientation:portrait),(max-height:500px){
+ .coursePage #modes button[aria-pressed]{min-width:6em;padding:.48em .45em}
+}
 /* RDG studio opening. The inline vector keeps the supplied lettering intact. */
 body.starting{background:#06080e}
 body.starting>*{visibility:hidden}
@@ -574,8 +624,11 @@ M1149 819 1131 878 H941 Q921 878 915 897 L885 994 H1021 L1031 961 H940 L979 906 
   <div id="course"><div class="line"><span id="zone"></span><span id="percent"></span></div><div id="route"><div id="progress"></div></div></div>
   <div class="line"><span id="pts"></span><span id="multi"></span></div>
  </div>
+ <div id="readouts">
  <div id="pressure"><div class="line">Tube width<span id="power"></span></div><div id="meter"><div id="fill"></div></div></div>
- <div id="combo"></div><div id="tip"></div><div id="count"></div>
+ <div id="combo"></div><div id="tip"></div>
+ </div>
+ <div id="count"></div>
 </div>
 <div id="sceneArt" aria-hidden="true"><div class="sunrise"></div><div class="sunrise flight"></div><div class="stardust"></div><canvas id="menuFx"></canvas></div>
 <main id="front" hidden>
@@ -642,7 +695,7 @@ M1149 819 1131 878 H941 Q921 878 915 897 L885 994 H1021 L1031 961 H940 L979 906 
   <button id="book4" class="book"><span class="view"></span><span id="done4" class="completed" hidden></span><span class="caption"><small id="roman4"></small><strong id="bookName4"></strong></span></button>
   </div>
  </section>
-<div id="beta">Public Beta 1.0<a href="https://docs.google.com/forms/d/e/1FAIpQLSc0tgEk8AYXGrwWhvKnNcwapFzayGwAFDDGhNBV7qbWCndztA/viewform" target="_blank" rel="noopener noreferrer" aria-label="Send feedback privately via Google Forms in a new tab">Send feedback</a></div>
+<div id="beta">Public Beta 1.1<a href="https://docs.google.com/forms/d/e/1FAIpQLSc0tgEk8AYXGrwWhvKnNcwapFzayGwAFDDGhNBV7qbWCndztA/viewform" target="_blank" rel="noopener noreferrer" aria-label="Send feedback privately via Google Forms in a new tab">Send feedback</a></div>
 </main>
 <div id="veil"><section id="card">
 <div id="bookHeader" hidden><div id="bookNumber"></div><h1 id="bookTitle"></h1></div>
@@ -681,7 +734,7 @@ M1149 819 1131 878 H941 Q921 878 915 897 L885 994 H1021 L1031 961 H940 L979 906 
 <h1 id="title" hidden></h1>
 <p id="copy"></p><div class="meta" id="meta"></div>
 <div id="select" hidden></div>
-<div id="modes" role="group" aria-label="Difficulty and cinematics"><button id="cruise" aria-pressed="false">Cruise</button><button id="surge" aria-pressed="true">Surge</button><button id="rush" aria-pressed="false">Rush</button><button id="cinematics" title="Replay scenes you have watched"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Cinematics</button></div>
+<div id="modes" role="group" aria-label="Difficulty and cinematics"><button id="cruise" title="Slower pace, 2 shields" aria-pressed="false">Cruise <small>Easy</small></button><button id="surge" title="Standard pace, 1 shield" aria-pressed="true">Surge <small>Normal</small></button><button id="rush" title="Fastest pace, no shields" aria-pressed="false">Rush <small>Hard</small></button><button id="cinematics" title="Replay scenes you have watched"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3v18l15-9z"/></svg>Cinematics</button></div>
 <div id="actions"><button id="start">Start run</button><button id="again" hidden>Run again</button><button id="practice">Practice</button><button id="watch">Compare</button><button id="endingReplay" hidden>Replay scene</button><button id="home" hidden>Menu</button></div>
 <div id="best"></div>
 </section></div>
@@ -689,7 +742,7 @@ M1149 819 1131 878 H941 Q921 878 915 897 L885 994 H1021 L1031 961 H940 L979 906 
 <nav>
 <button id="classic" hidden aria-label="Flipside Rush Classic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h8q4 0 5 6l1 5q0 4-4 1l-3-3H9l-3 3q-4 3-4-1l1-5q1-6 5-6zM6 11h4M8 9v4M15 12h.2M18 10h.2"/></svg>Classic</button>
 <button id="showFilms"><svg viewBox="0 0 24 24"><path d="M3 5h18v14H3zM7 5v14m10-14v14M3 10h4m-4 4h4m10-4h4m-4 4h4"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg>Cinematics</button>
-<button id="bend" aria-label="Mixed tunnel route" aria-pressed="true" aria-keyshortcuts="C" title="Switch to flat tunnel (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="curve" d="M1 9Q6 2 12 9T23 9M1 15Q6 8 12 15T23 15"/><path class="flat" d="M1 9H23M1 15H23"/></svg><span>Mixed</span><kbd>C</kbd></button>
+<button id="bend" aria-label="Curved view" aria-pressed="true" aria-keyshortcuts="C" title="Switch to flat view (C)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="curve" d="M1 9Q6 2 12 9T23 9M1 15Q6 8 12 15T23 15"/><path class="flat" d="M1 9H23M1 15H23"/></svg><span>Curved view</span></button>
 <button id="pause" hidden aria-label="Pause" title="Pause (Esc)"><svg viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="5"/></svg></button>
 <button id="motion"><svg viewBox="0 0 24 24"><path d="M4 18l7-12m-1 12l7-12m-1 12l5-9"/></svg><span></span></button>
 <button id="sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3zM17 8q4 4 0 8m3-11q6 7 0 14"/></svg><span></span></button>
@@ -25441,10 +25494,10 @@ function menu(next){
  $('best').hidden=!intro;words('meta','');labels();
  if(intro){
   words('tag',worlds[world].name);words('start','Start run');words('practice','Practice');
-  $('copy').innerHTML=d.last?'<b>Tap or press Space</b> on cyan.<br>Same symbols? Stay. Different?<br>Flip after the <strong>pulse</strong>.':d.mass?'<b>Tap or press Space</b> on cyan.<br>Three flips. <strong style="color:#86daff">Blue cools.</strong><br>Stay on <strong>gold</strong> until it flashes.':d.mind?'Choose either rail.<br>Wait for the <strong style="color:#ff998f">red bracket.</strong><br><b>Tap or press Space</b> to cross.':d.heart?'Watch the two <strong>amber</strong> beats.<br><b>Tap or press Space</b> on beat <b>3.</b><br>Stay on <strong>gold</strong> until the pad flashes.':d.transmissions?'<b>Tap or press Space</b> once on <strong style="color:#e8afff">violet.</strong><br>The echo brings you back.<br>Flip on <b>cyan</b> to clear red shutters.':d.bypass?'<b>Space or tap</b> on cyan to flip.<br>Three flips. Blue restores all three.<br><strong style="color:#e8aaff">Purple pearl</strong> · Optional +300.':d.hold?'<b>Tap or press Space</b> on cyan.<br>When the ring holds steady, take your time.<br>Listen for <strong>two taps.</strong>':d.line?'<strong>Stay on gold</strong> while SPARK crosses.<br><b>Tap or press Space</b> on cyan.<br>Land before the ring runs out.':d.star?'<b>Tap or press Space</b> on cyan to flip.<br>Each flip lights a fin. Three is the limit.<br>Ride over <b>blue</b> to cool. Stay on <strong>gold</strong>.':d.fleet?'<b>Tap or press Space</b> on cyan to pass.<br>Behind the tail, land on the dish.<br>Ride through <strong>gold</strong>. Flip back on cyan.':d.foundry?'Striped center? <strong>Stay on either rail.</strong><br>Wait for the jaws to open.<br><b>Space or tap</b> on cyan to pass a press.':d.alert?'Let the eye see either rail.<br>Wait for the <strong>click</strong> and red brackets.<br><b>Space or tap</b> on cyan to escape.':d.vault?'Ride the <strong>gold plate</strong> to start the timer.<br><b>Space or tap</b> on cyan to reach the socket.<br>Gold and relays push the wall back.':d.city?'<b>Space or tap</b> on cyan to pass a tram.<br>Wait for the whole car to pass.<br>Tap once on <b style="color:#ebb0ff">violet.</b> The echo brings you back.':d.spire?'Blue pulses? <b>Stay put.</b> The floor flips you.<br><b>Space or tap</b> on cyan to cross.<br>Tap on a <strong>gold U</strong> to loop back.':d.ring?'Watch the first rail dock. Stay put.<br><b>Tap or press Space</b> on cyan to land.<br>Ride past <strong>gold</strong>, then flip back on cyan.':d.tide?'Ride the <strong>gold plate</strong> to start the timer.<br><b>Tap or press Space</b> on cyan to cross.<br>Land before the last tooth goes dark.':d.crystal?'<b>Space or tap</b> once on a <b style="color:#ebb0ff">violet diamond.</b><br>The glass flips you back automatically.<br>Flip on <b style="color:#80eaff">cyan</b> to change rails.':d.colony?'<b>Space or tap</b> to flip to the lit roof.<br>Stay on <strong>gold</strong> through the pulse.<br>Same symbols? Stay. Different? Flip.':d.storm?'<b>Space or tap</b> to flip onto <strong>gold.</strong><br>Fill three cells. Stay until the bolt hits.<br><b style="color:#80eaff">Blue currents</b> speed up your flip.':d.neon?'<b>Space or tap</b> to flip on cyan.<br>Wait for the <strong>whole tram</strong> to pass.<br>Three lamps count down as it brakes.':d.sand?'<b>Space or tap</b> to escape orange sand.<br>Stay on the pearl rail past <strong>dust devils.</strong><br><b style="color:#80eaff">Blue blasts</b> flip you. Let them.':d.wild?'<b>Space or tap</b> to flip on cyan.<br>Ride over <b style="color:#ff98bc">pink buds.</b> Never land on them.<br><strong>Gold</strong> keeps the bloom back.':d.ice?'<b>Space or tap</b> to flip. Takeoff breaks ice.<br>Land past the <b style="color:#76d6ff">blue seam.</b><br><strong>Same symbols? Stay.</strong> Different? Flip.':d.junction?'<b>Space or tap</b> to flip. Enter on either rail.<br><strong>Same symbols? Stay.</strong> Different? Flip on cyan.<br><b style="color:#e3a6ff">Purple pearls</b> add 300 points and widen the tube.':d.moon?'<b>Space or tap</b> to flip on cyan.<br><b style="color:#75ceff">Blue</b> speeds up. <b style="color:#ffa7df">Pink</b> slows down.<br>Tap on <strong>gold strips</strong> to loop back.':d.orbit?'<b>Space or tap</b> to flip. Follow the cyan arrows.<br><strong style="color:#dfadff">Violet</strong> marks the closing rail.<br><strong style="color:#ffac66">Orange</strong> shows where debris will pass.':d.magma?'<b>Space or tap</b> to flip. Watch for steam.<br>Wait for striped pistons to lift.<br><strong>Flip on the cyan arrows.</strong>':d.sky?'<b>Space or tap</b> to flip. Ride blue currents.<br>Watch the three pins on cracked stone.<br><strong>Flip on the second crack.</strong>':'<b>Space or tap</b> to flip between rails.<br>Dodge red shutters. <strong>Gold pearls</strong> widen the tube.';
+  $('copy').innerHTML=d.last?'<b>Tap or press Space</b> on cyan.<br>Same symbols? Stay. Different?<br>Flip after the <strong>pulse</strong>.':d.mass?'<b>Tap or press Space</b> on cyan.<br>Three flips. <strong style="color:#86daff">Blue cools.</strong><br>Stay on <strong>gold</strong> until it flashes.':d.mind?'Choose either rail.<br>Wait for the <strong style="color:#ff998f">red bracket.</strong><br><b>Tap or press Space</b> to cross.':d.heart?'Watch the two <strong>amber</strong> beats.<br><b>Tap or press Space</b> on beat <b>3.</b><br>Stay on <strong>gold</strong> until the pad flashes.':d.transmissions?'<b>Tap or press Space</b> once on <strong style="color:#e8afff">violet.</strong><br>The echo brings you back.<br>Flip on <b>cyan</b> to clear red shutters.':d.bypass?'<b>Space or tap</b> on cyan to flip.<br>Three flips. Blue restores all three.<br><strong style="color:#e8aaff">Purple pearl</strong> · Optional +300.':d.hold?'<b>Tap or press Space</b> on cyan.<br>When the ring holds steady, take your time.<br>Listen for <strong>two taps.</strong>':d.line?'<strong>Stay on gold</strong> while SPARK crosses.<br><b>Tap or press Space</b> on cyan.<br>Land before the ring runs out.':d.star?'<b>Tap or press Space</b> on cyan to flip.<br>Each flip lights a fin. Three is the limit.<br>Ride over <b>blue</b> to cool. Stay on <strong>gold</strong>.':d.fleet?'<b>Tap or press Space</b> on cyan to pass.<br>Behind the tail, land on the dish.<br>Ride through <strong>gold</strong>. Flip back on cyan.':d.foundry?'Striped center? <strong>Stay on either rail.</strong><br>Wait for the jaws to open.<br><b>Space or tap</b> on cyan to pass a press.':d.alert?'Let the eye see either rail.<br>Wait for the <strong>click</strong> and red brackets.<br><b>Space or tap</b> on cyan to escape.':d.vault?'Ride the <strong>gold plate</strong> to start the timer.<br><b>Space or tap</b> on cyan to reach the socket.<br>Gold and relays push the wall back.':d.city?'<b>Space or tap</b> on cyan to pass a tram.<br>Wait for the whole car to pass.<br>Tap once on <b style="color:#ebb0ff">violet.</b> The echo brings you back.':d.spire?'Blue pulses? <b>Stay put.</b> The floor flips you.<br><b>Space or tap</b> on cyan to cross.<br>Tap on a <strong>gold U</strong> to loop back.':d.ring?'Watch the first rail dock. Stay put.<br><b>Tap or press Space</b> on cyan to land.<br>Ride past <strong>gold</strong>, then flip back on cyan.':d.tide?'Ride the <strong>gold plate</strong> to start the timer.<br><b>Tap or press Space</b> on cyan to cross.<br>Land before the last tooth goes dark.':d.crystal?'<b>Space or tap</b> once on a <b style="color:#ebb0ff">violet diamond.</b><br>The glass flips you back automatically.<br>Flip on <b style="color:#80eaff">cyan</b> to change rails.':d.colony?'<b>Space or tap</b> to flip to the lit roof.<br>Stay on <strong>gold</strong> through the pulse.<br>Same symbols? Stay. Different? Flip.':d.storm?'<b>Space or tap</b> to flip onto <strong>gold.</strong><br>Fill three cells. Stay until the bolt hits.<br><b style="color:#80eaff">Blue currents</b> speed up your flip.':d.neon?'<b>Space or tap</b> to flip on cyan.<br>Wait for the <strong>whole tram</strong> to pass.<br>Three lamps count down as it brakes.':d.sand?'<b>Space or tap</b> to escape orange sand.<br>Stay on the pearl rail past <strong>dust devils.</strong><br><b style="color:#80eaff">Blue blasts</b> flip you. Let them.':d.wild?'<b>Space or tap</b> to flip on cyan.<br>Ride over <b style="color:#ff98bc">pink buds.</b> Never land on them.<br><strong>Gold</strong> keeps the bloom back.':d.ice?'<b>Space or tap</b> to flip. Takeoff breaks ice.<br>Land past the <b style="color:#76d6ff">blue seam.</b><br><strong>Same symbols? Stay.</strong> Different? Flip.':d.junction?'<b>Space or tap</b> to flip. Enter on either rail.<br><strong>Same symbols? Stay.</strong> Different? Flip on cyan.<br><b style="color:#e3a6ff">Purple pearls</b> add 300 points and widen the tube.':d.moon?'<b>Space or tap</b> to flip on cyan.<br><b style="color:#75ceff">Blue</b> speeds up. <b style="color:#ffa7df">Pink</b> slows down.<br>Tap on <strong>gold strips</strong> to loop back.':d.orbit?'<b>Space or tap</b> to flip. Follow the cyan arrows.<br><strong style="color:#dfadff">Violet</strong> marks the closing rail.<br><strong style="color:#ffac66">Orange</strong> shows where debris will pass.':d.magma?'<b>Space or tap</b> to flip. Watch for steam.<br>Wait for striped pistons to lift.<br><strong>Flip on the cyan arrows.</strong>':d.sky?'<b>Space or tap</b> to flip. Ride blue currents.<br>Watch the three pins on cracked stone.<br><strong>Flip on the second crack.</strong>':'<b>Tap or press Space</b> to launch.<br>Flip again on the <b style="color:var(--aqua)">cyan arrows</b> to dodge red shutters.<br><strong>Gold pearls</strong> widen the tube.';
  }else if(choice){
   words('tag',worlds[world].name+'  /  '+courses[level].name);words('title',picker==='watch'?'Compare':'Practice');
-  words('copy',picker==='watch'?'Watch on autopilot. Space or tap freezes the run. Press C or tap Mixed / Flat to swap views.':'Start at full section speed. Practice runs don’t affect your record.');
+  words('copy',picker==='watch'?'Watch on autopilot. Space or tap freezes the run. Press C or tap Curved view or Flat view to switch.':'Start at full section speed. Practice runs don’t affect your record.');
   $('select').replaceChildren();
   worlds[world].sections.forEach((name,i)=>{
    const button=document.createElement('button');
@@ -25765,8 +25818,9 @@ function toggleTunnel(){
  track.curved=!track.curved;
  const b=$('bend');
  b.setAttribute('aria-pressed',String(track.curved));
- b.querySelector('span').textContent=track.curved?'Mixed':'Flat';
- b.title=track.curved?'Switch to flat tunnel (C)':'Switch to mixed tunnel (C)';
+ b.querySelector('span').textContent=track.curved?'Curved view':'Flat view';
+ b.setAttribute('aria-label',b.querySelector('span').textContent);
+ b.title=track.curved?'Switch to flat view (C)':'Switch to curved view (C)';
  b.blur()
 }
 $('bend').onclick=toggleTunnel;
@@ -25830,6 +25884,7 @@ function hud(){
  const piston=d.magma&&pressHint(d);
  const vent=d.magma&&d.gates.find(g=>g.vent&&!g.passed&&g.at-d.t<1.23&&g.at>d.t);
  const upcoming=d.gates.find(g=>!g.ram&&!g.zone&&!g.chain&&!g.side&&!g.passed&&g.at-d.t<1.37);
+ const firstGate=world==='abyss'&&kind==='run'&&!d.gates[0].passed;
  let tip='';
  if(countdown)tip=kind==='watch'?'Auto pilot':worlds[world].sections[k];
  else if(d.flash>0)tip=d.shields?'Shield hit  ·  1 left':'Last shield used';
@@ -25884,7 +25939,7 @@ function hud(){
  else if(upcoming)tip=d.rush?'Gold arrows  ·  Flip through center':'Bonus ring  ·  Flip for points';
 
  else if(d.t>63.74)tip=d.moon?'Control chamber':d.orbit?'Launch gate open':d.magma?'Lift open':d.sky?'Sun gate open':'Airlock open';
- else if(world==='abyss'&&kind==='run'&&d.t<1.42&&d.picked)tip='Pearl  ·  Tube expanded';
+ else if(firstGate)tip=d.t>0&&d.dir!==d.gates[0].side?'Hold this rail':'Flip again on the cyan arrows';
  else if(d.t<(level==='cruise'?2.7:2.13))tip='Flip on the arrows  ·  Space or tap';
  else if(d.t<4.7&&d.pulse>.03)tip='Pearl  ·  Tube expanded';
  else if(d.impact>.16)tip='Bite  ·  Tube compressed';
@@ -25900,7 +25955,8 @@ function hud(){
  if(state==='play')$('glass').hidden=d.atStation;
  if(frozen)tip='Frozen  ·  '+d.t.toFixed(2)+' s';
  $('tip').classList.toggle('violet',!!(d.linked&&d.powerFlash>.16&&!frozen&&!signal));
- words('tip',tip);$('tip').classList.toggle('gold',!!upcoming||d.pulse>.22);
+ words('tip',tip);$('tip').classList.toggle('guidance',firstGate);
+ $('tip').classList.toggle('gold',!firstGate&&(!!upcoming||d.pulse>.22));
  words('count',countdown?Math.ceil(countdown/.6):'')
 }
 let lastScene='';
