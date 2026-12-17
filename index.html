@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>Flipside Rush — The Last Connection · Public Beta 1.1</title>
 <meta name="description" content="Play Flipside Rush — The Last Connection by RDG Interactive. Flip between two rails in a one-button adventure across five chapters.">
 <style>
@@ -24,6 +26,61 @@ iframe{position:absolute;left:50%;top:50%;border:0;transform:translate(-50%,-50%
 }
 </style></head>
 <body>
+<script>// Fullscreen the host page so the landscape transform, dialogs and Classic
+// stay together. A request must run inside the original input event.
+window.gameScreen=(()=>{
+ const doc=document,root=doc.documentElement;
+ const enter=root.requestFullscreen||root.webkitRequestFullscreen;
+ const exit=doc.exitFullscreen||doc.webkitExitFullscreen;
+ const supported=enter&&exit&&(doc.fullscreenEnabled??doc.webkitFullscreenEnabled);
+ const active=()=>!!(doc.fullscreenElement||doc.webkitFullscreenElement);
+ let attempted=false,pending=false;
+ async function change(enable){
+  attempted=true;
+  if(!supported||pending||active()===enable)return;
+  pending=true;
+  try{
+   if(!enable)await exit.call(doc);
+   else if(root.requestFullscreen)await root.requestFullscreen({navigationUI:'hide'});
+   else await enter.call(root)
+  }catch{
+   // Some in-app browsers expose the API but refuse individual requests.
+   // Play continues in the viewport without another automatic attempt.
+  }finally{pending=false}
+ }
+ function start(){
+  if(!attempted)change(true)
+ }
+ function attach(game){
+  if(!supported)return;
+  const button=game.document.getElementById('fullscreen');
+  function sync(){
+   const full=active();
+   if(full)attempted=true;
+   button.classList.toggle('expanded',full);
+   button.title=full?'Exit fullscreen':'Enter fullscreen';
+   button.setAttribute('aria-label',button.title)
+  }
+  button.hidden=false;
+  button.onclick=()=>{button.blur();change(!active())};
+  doc.addEventListener('fullscreenchange',sync);
+  doc.addEventListener('webkitfullscreenchange',sync);
+  sync();
+  function firstInput(e){
+   if(!e.isTrusted||e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('a,#fullscreen,select'))return;
+   if(e.type==='keydown'&&(e.repeat||!['Enter',' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key)))return;
+   start();
+   game.removeEventListener('keydown',firstInput,true);
+   game.removeEventListener('click',firstInput,true)
+  }
+  if(!attempted){
+   game.addEventListener('keydown',firstInput,true);
+   game.addEventListener('click',firstInput,true)
+  }
+ }
+ return {start,attach}
+})();
+</script>
 <style>
 #handoff{position:absolute;inset:0;overflow:auto;touch-action:pan-y;background:radial-gradient(ellipse at 50% 0%,#0d4263,#041836 46%,#01091b 92%);color:white;font:500 16px/1.45 "Segoe UI",system-ui,sans-serif;text-align:center}
 #handoff section{box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100%;max-width:450px;margin:auto;padding:20px}
@@ -116,6 +173,8 @@ iframe{position:absolute;left:50%;top:50%;border:0;transform:translate(-50%,-50%
 <head>
 <meta charset=&quot;utf-8&quot;>
 <meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,viewport-fit=cover&quot;>
+<meta name=&quot;mobile-web-app-capable&quot; content=&quot;yes&quot;>
+<meta name=&quot;apple-mobile-web-app-capable&quot; content=&quot;yes&quot;>
 <title>Flipside Rush — The Last Connection · Public Beta 1.1</title>
 <meta name=&quot;description&quot; content=&quot;Play Flipside Rush — The Last Connection by RDG Interactive. Flip between two rails in a one-button adventure across five chapters.&quot;>
 <style>
@@ -158,6 +217,9 @@ nav{position:fixed;right:max(2.5vw,env(safe-area-inset-right));top:var(--top);di
 nav button{display:flex;align-items:center;gap:.68em;padding:.78em 1em;font-size:.86em}
 nav svg{width:1.38em;height:1.38em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button[aria-pressed=false]{color:#9aafcc}
+#fullscreen{display:none}
+body:is(.landing,.coursePage,.pausePage) #fullscreen{display:flex}
+#fullscreen.expanded .expand,#fullscreen:not(.expanded) .shrink{display:none}
 #stats{font:900 var(--unit)/1 &quot;Segoe UI&quot;,Arial,sans-serif;background:linear-gradient(180deg,#010920ee,transparent 14%,transparent 87%,#01091fe8);letter-spacing:.08em;text-shadow:0 2px .3em #001122}
 #dash{position:absolute;top:2.6%;left:var(--side);right:calc(3vw + 3.7em);display:flex;align-items:center;justify-content:space-between;gap:1em}
 #speed,#pts{font:italic 1000 2.24em/.98 &quot;Arial Black&quot;,system-ui;letter-spacing:-.04em;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -805,6 +867,7 @@ M1149 819 1131 878 H941 Q921 878 915 897 L885 994 H1021 L1031 961 H940 L979 906 
 <button id=&quot;pause&quot; hidden aria-label=&quot;Pause&quot; title=&quot;Pause (Esc)&quot;><svg viewBox=&quot;0 0 24 24&quot;><path d=&quot;M8 5v14m8-14v14&quot; stroke-width=&quot;5&quot;/></svg></button>
 <button id=&quot;motion&quot;><svg viewBox=&quot;0 0 24 24&quot;><path d=&quot;M4 18l7-12m-1 12l7-12m-1 12l5-9&quot;/></svg><span></span></button>
 <button id=&quot;sound&quot;><svg viewBox=&quot;0 0 24 24&quot;><path d=&quot;M3 9h4l6-5v16l-6-5H3zM17 8q4 4 0 8m3-11q6 7 0 14&quot;/></svg><span></span></button>
+<button id=&quot;fullscreen&quot; hidden aria-label=&quot;Enter fullscreen&quot;><svg viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;><path class=&quot;expand&quot; d=&quot;M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5&quot;/><path class=&quot;shrink&quot; d=&quot;M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5&quot;/></svg></button>
 </nav>
 <div id=&quot;cinemaBar&quot; hidden role=&quot;group&quot; aria-label=&quot;Cinematic playback&quot;>
  <select id=&quot;chapters&quot; aria-label=&quot;Choose a scene&quot;></select>
@@ -25389,6 +25452,7 @@ const chapterPicker=(()=>{
   const landing=next==='intro'&amp;&amp;front,course=next==='intro'&amp;&amp;!front;
   document.body.classList.toggle('landing',landing);
   document.body.classList.toggle('coursePage',course);
+  document.body.classList.toggle('pausePage',next==='pause');
   $('front').hidden=!landing;
   $('classic').hidden=!landing||!campaignProgress.cleared('last');
   $('sceneArt').hidden=!(landing||course||next==='choice');
@@ -26515,6 +26579,7 @@ const menuShow=(()=>{
 
 // This modal belongs only to a fresh title launch. Course links bypass it.
 function showStudio(){
+ if(window.frameElement?.id==='landscape')parent.gameScreen?.attach(window);
  document.body.classList.remove('starting');
  const panel=$('studio');
  if(!chapterPicker.front||!panel.showModal)return;
@@ -26720,7 +26785,7 @@ document.querySelector('#beta a').addEventListener('keydown',e=>{
  // Use only the game's own URL. Drop referral and tracking parameters.
  if(/^#[a-z]+$/.test(location.hash))target.hash=location.hash;
  get('handoff').hidden=false;
- get('stay').onclick=play;
+ get('stay').onclick=()=>{window.gameScreen.start();play()};
  get('copyLink').onclick=async()=>{
   try{
    await navigator.clipboard.writeText(target.href);
